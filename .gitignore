@@ -1,8 +1,5 @@
 # Data and Models
-*.csv
-*.joblib
-*.zip
-catboost_info/
+# Models and data tracked via Git LFS
 
 # Python caching
 __pycache__/
