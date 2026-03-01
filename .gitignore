@@ -1,0 +1,14 @@
+# Data and Models
+*.csv
+*.joblib
+*.zip
+catboost_info/
+
+# Python caching
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+env/
+.env

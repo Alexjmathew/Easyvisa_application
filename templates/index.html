@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyVisa Prediction System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-passport"></i>
+                <h1>EasyVisa<span>Predict</span></h1>
+            </div>
+            <p class="subtitle">AI-powered visa application outcome prediction</p>
+        </header>
+
+        <main>
+            <div class="content-wrapper">
+                <div class="form-container">
+                    <h2><i class="fas fa-edit"></i> Application Details</h2>
+                    <form id="visaForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="continent"><i class="fas fa-globe"></i> Continent</label>
+                                <select id="continent" name="continent" required>
+                                    <option value="">Select Continent</option>
+                                    {% for continent in categories.continent %}
+                                    <option value="{{ continent }}">{{ continent }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="education_of_employee"><i class="fas fa-graduation-cap"></i> Education
+                                    Level</label>
+                                <select id="education_of_employee" name="education_of_employee" required>
+                                    <option value="">Select Education</option>
+                                    {% for edu in categories.education_of_employee %}
+                                    <option value="{{ edu }}">{{ edu }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="has_job_experience"><i class="fas fa-briefcase"></i> Job Experience</label>
+                                <select id="has_job_experience" name="has_job_experience" required>
+                                    <option value="">Select Option</option>
+                                    {% for exp in categories.has_job_experience %}
+                                    <option value="{{ exp }}">{{ 'Yes' if exp == 'Y' else 'No' }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="requires_job_training"><i class="fas fa-tools"></i> Job Training
+                                    Required</label>
+                                <select id="requires_job_training" name="requires_job_training" required>
+                                    <option value="">Select Option</option>
+                                    {% for training in categories.requires_job_training %}
+                                    <option value="{{ training }}">{{ 'Yes' if training == 'Y' else 'No' }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="no_of_employees"><i class="fas fa-users"></i> Number of Employees</label>
+                                <input type="number" id="no_of_employees" name="no_of_employees" min="1" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="yr_of_estab"><i class="fas fa-calendar-alt"></i> Year Company
+                                    Established</label>
+                                <input type="number" id="yr_of_estab" name="yr_of_estab" min="1800"
+                                    max="{{ current_year }}" value="2000" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="region_of_employment"><i class="fas fa-map-marker-alt"></i> Employment
+                                    Region</label>
+                                <select id="region_of_employment" name="region_of_employment" required>
+                                    <option value="">Select Region</option>
+                                    {% for region in categories.region_of_employment %}
+                                    <option value="{{ region }}">{{ region }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="prevailing_wage"><i class="fas fa-money-bill-wave"></i> Prevailing Wage
+                                    ($)</label>
+                                <input type="number" id="prevailing_wage" name="prevailing_wage" min="0" step="0.01"
+                                    required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="unit_of_wage"><i class="fas fa-clock"></i> Wage Unit</label>
+                                <select id="unit_of_wage" name="unit_of_wage" required>
+                                    <option value="">Select Unit</option>
+                                    {% for unit in categories.unit_of_wage %}
+                                    <option value="{{ unit }}">{{ unit }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="full_time_position"><i class="fas fa-business-time"></i> Full Time
+                                    Position</label>
+                                <select id="full_time_position" name="full_time_position" required>
+                                    <option value="">Select Option</option>
+                                    {% for position in categories.full_time_position %}
+                                    <option value="{{ position }}">{{ 'Yes' if position == 'Y' else 'No' }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="predict-btn">
+                            <i class="fas fa-calculator"></i> Predict Visa Outcome
+                        </button>
+                    </form>
+                </div>
+
+                <div class="result-container">
+                    <h2><i class="fas fa-chart-line"></i> Prediction Results</h2>
+                    <div class="result-content">
+                        <div class="result-placeholder">
+                            <i class="fas fa-search"></i>
+                            <h3>Submit Application Details</h3>
+                            <p>Fill out the form and click "Predict Visa Outcome" to see the prediction results.</p>
+                        </div>
+
+                        <div class="result-display" id="resultDisplay" style="display: none;">
+                            <div class="status-card" id="statusCard">
+                                <h3>Visa Status</h3>
+                                <div class="status-icon" id="statusIcon"></div>
+                                <div class="status-text" id="statusText"></div>
+                            </div>
+
+                            <div class="risk-meter">
+                                <h3>Denial Risk Probability</h3>
+                                <div class="gauge-container">
+                                    <div class="gauge">
+                                        <div class="gauge-fill" id="gaugeFill"></div>
+                                    </div>
+                                    <div class="gauge-labels">
+                                        <span>0%</span>
+                                        <span id="riskPercentage">0%</span>
+                                        <span>100%</span>
+                                    </div>
+                                </div>
+                                <div class="risk-level" id="riskLevel"></div>
+                            </div>
+
+                            <div class="recommendation-box">
+                                <h3><i class="fas fa-lightbulb"></i> Recommendation</h3>
+                                <p id="recommendationText"></p>
+                            </div>
+
+                            <button class="reset-btn" id="resetBtn">
+                                <i class="fas fa-redo"></i> New Prediction
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by Machine Learning | EasyVisa Prediction System © 2026</p>
+            <p class="disclaimer">Note: This prediction is for informational purposes only and not a guarantee of actual
+                visa outcome.</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        // Set current year for validation
+        document.getElementById('yr_of_estab').max = new Date().getFullYear();
+    </script>
+</body>
+
+</html>

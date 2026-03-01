@@ -1,0 +1,69 @@
+# Enhanced ML Pipeline — Walkthrough
+
+## What Was Done
+
+The [model.py](file:///c:/Users/alexj/Downloads/TRAIL_PROJECTS/VISA_PROJECT%20copy/model.py) and [app.py](file:///c:/Users/alexj/Downloads/TRAIL_PROJECTS/VISA_PROJECT%20copy/app.py) were upgraded from a basic stacking classifier to a
+production-grade pipeline with Optuna-tuned boosters, TabNet deep learning, and
+two-level stacking.
+
+## Files Changed
+
+| File | Change |
+|------|--------|
+| [model.py](file:///c:/Users/alexj/Downloads/TRAIL_PROJECTS/VISA_PROJECT%20copy/model.py) | Full rewrite — new pipeline |
+| [app.py](file:///c:/Users/alexj/Downloads/TRAIL_PROJECTS/VISA_PROJECT%20copy/app.py) | Updated to load TabNet and augment features at inference |
+
+## Training Results
+
+| Model (Optuna, 30 trials) | Best ROC-AUC |
+|--------------------------|-------------|
+| XGBoost | 0.8453 |
+| LightGBM | **0.8632** |
+| CatBoost | **0.8687** |
+| RandomForest | 0.8358 |
+| TabNet (OOF AUC) | 0.7749 |
+| **Final Stacking Ensemble** | **0.8787** ✅ |
+
+## Pipeline at a Glance
+
+```
+EasyVisa.csv
+    │
+    ▼
+ColumnTransformer (OneHot, Ordinal, PowerTransform, Scale)
+    │
+    ▼
+SMOTE balancing (17,018 samples/class)
+    │
+    ├─ Optuna → XGBoost (best params)
+    ├─ Optuna → LightGBM (best params)
+    ├─ Optuna → CatBoost (best params)
+    ├─ Optuna → RandomForest (best params)
+    ├─ ExtraTrees (400 estimators)
+    ├─ GradientBoosting (300 estimators)
+    └─ TabNet (5-fold OOF — leakage-free)
+            │
+            ▼
+    StackingClassifier (5-fold, passthrough=True)
+    meta-learner: LogisticRegression
+            │
+            ▼
+    model.joblib + preprocessor.joblib + tabnet_model.zip
+```
+
+## How to Run
+
+```bash
+# Train (already done — just for reference)
+python model.py
+
+# Serve predictions
+python app.py
+# → http://localhost:5000
+```
+
+## Saved Artifacts
+
+- [model.joblib](file:///c:/Users/alexj/Downloads/TRAIL_PROJECTS/VISA_PROJECT%20copy/model.joblib) — stacking ensemble (main prediction model)
+- [preprocessor.joblib](file:///c:/Users/alexj/Downloads/TRAIL_PROJECTS/VISA_PROJECT%20copy/preprocessor.joblib) — column transformer (unchanged interface)
+- `tabnet_model.zip` — TabNet weights for inference augmentation
